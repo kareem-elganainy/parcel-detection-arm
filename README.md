@@ -1,41 +1,75 @@
-AutoEco: AI-Powered Waste Sorting Arm
+# Parcel detection
 
-A low-cost robotic system that sorts waste automatically: a robotic arm uses a camera and AI to recognize items and place them in the right bin (plastic, paper, or metal).
+A robotic arm that reads a parcel's QR label, works out which governorate the parcel is going to, and sorts it into the matching bin.
 
-🚧 Work in progress. See the Roadmap for progress.
+## How it works
 
-How It Works
-Camera -> Raspberry Pi (YOLO detects the item) -> Arduino Uno -> robotic arm -> correct bin
-The camera captures the waste items and the Raspberry Pi identifies each one using a YOLO model.
-The arm picks the item with a vacuum gripper and drops it in the matching bin.
-A metal sensor double-checks metal items, and ultrasonic sensors track how full each bin is.
-A simple web dashboard shows sorting counts and bin levels.
-Main Parts
-Raspberry Pi 5 and USB webcam
-4-DOF robotic arm (MG996R servos), Arduino Uno, PCA9685 driver
-Vacuum pump with suction cup
-Inductive metal sensor and 3 ultrasonic sensors
-Repository Structure
-├── hardware/        wiring, designs, photos
-├── software/
-│   ├── vision/      YOLO detection
-│   ├── arm_control/ arm movement and serial communication
-│   └── dashboard/   web dashboard
-├── arduino/
-│   └── arm/         Arduino Uno code
-├── docs/            images and diagrams
-└── dataset/         dataset links
-Roadmap
-[ ] Build the arm and test servos
-[ ] Gripper, bins, and sensors
-[ ] Collect data and train the model
-[ ] Camera calibration and pick-and-place
-[ ] Full integration
-[ ] Dashboard and final demo
-Team
+A USB webcam looks down at the work surface. A YOLOv8n model on a Raspberry Pi finds every parcel in the frame. The QR label on the parcel is read with `cv2.QRCodeDetector` to get its destination governorate. Pixel positions are converted to centimetres with a homography, inverse kinematics gives the arm its joint angles, and an Arduino Uno with a PCA9685 board moves the arm to pick the parcel up and drop it in the right bin.
 
-Team Leader: Mohamed Ahmed Mohamed Mawafy
+## Model
 
-Members (GitHub):
+| | |
+|---|---|
+| Class | `parcel` (one class) |
+| Dataset | 335 annotated images, 910 boxes |
+| Training | YOLOv8n, 100 epochs at 640 px, on Colab |
+| Validation | mAP50 0.999 |
+| Held-out session | mAP50 1.000 |
+| Test | mAP50-95 0.901 |
 
-@abdulrahmansabry41-code · @ahmedhossamelhadad-ship-it · @AhmedSamir148 · @ahmoda7 · @ali-gaafar-99 · @aliarafat034-coder · @azabbadr432-debug · @badrmohamed80090-sketch · @belalashry79-dot · @elgobarymohamed04-jpg · @eo369638-collab · @hadyayman1213-boop · @hanyasmaylrjb-arch · @hsswd112-boop · @ibrahimsalem30 · @KMHob-allah · @M0NZ-ER · @maged-abu-amer · @medo-ouf-95 · @medomof7521-tech · @MohamedAbdallah445 · @mohamedabdalmeged · @mohamedsalah20elmo-arch · @muawiyafathy2137-boop · @tarqjlal97-ship-it · @tifaanous29-oss · @yassenhassan234-bot · @kareem-elganainy .@abrahymalsydnsr68-maker
+Every frame is one table in one room, so these numbers do not say how the model behaves on a different desk or under different light.
+
+## Repository layout
+
+```
+arduino/     Arduino Uno code for the arm (placeholder)
+software/    vision and arm control code (placeholder)
+hardware/    wiring and mechanical files (placeholder)
+docs/        project presentation (PPTX and PDF)
+dataset/     sample images and data.yaml from the earlier project
+```
+
+The three code folders are empty placeholders: the old project's code was removed and the new code will land there. The `dataset/` sample is left over from the earlier waste-sorting project; the parcel frames live in Roboflow, frozen as version `parcel-v1`.
+
+## How to run
+
+The new code is not in this repository yet, so there is nothing here to install or run today. Once it lands in `arduino/`, `software/` and `hardware/`, the flow is:
+
+1. The Raspberry Pi runs the YOLOv8n weights on frames from the USB webcam and returns a box for every parcel in the frame.
+2. `cv2.QRCodeDetector` reads the QR label on the parcel to get its destination governorate.
+3. The homography turns the box position into centimetres on the work surface, and inverse kinematics turns that into joint angles for the arm.
+4. The Arduino Uno drives the arm through the PCA9685 board to pick the parcel up and drop it in the bin for that governorate.
+
+## Collaborators
+
+medo-ouf-95
+ziadgamerak2-bot
+kareem-elganainy
+ibrahimsalem30
+ahmdryad074-eng
+elgobarymohamed04-jpg
+abdulrahmansabry41-code
+belalashry79-dot
+ahmedhossamelhadad-ship-it
+mohamedabdalmeged
+anstaha063-png
+ahmoda7
+MohamedAbdallah445
+KMHob-allah
+azabbadr432-debug
+M0NZ-ER
+tarqjlal97-ship-it
+AhmedSamir148
+hsswd112-boop
+ali-gaafar-99
+hadyayman1213-boop
+hanyasmaylrjb-arch
+muawiyafathy2137-boop
+mohamedsalah20elmo-arch
+badrmohamed80090-sketch
+tifaanous29-oss
+eo369638-collab
+medomof7521-tech
+maged-abu-amer
+aliarafat034-coder
+Mhmd-walid
