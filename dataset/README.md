@@ -1,45 +1,48 @@
-# Dataset: waste-sorting (YOLO format)
+# Dataset: parcels (YOLO format)
 
-Object-detection dataset for the AutoEco waste-sorting robotic arm. The camera
-detects three classes of waste: **metal**, **paper**, **plastic**.
+Object-detection dataset for the parcel pick-and-place arm. The camera looks
+down at the work surface and the model finds every parcel on it, one class:
+**parcel**. The QR label on each parcel is read separately with OpenCV, so the
+detector only has to answer "where is a parcel".
 
 ## Source
 
-- Roboflow project: `waste annotation` / `waste-sorting`, dataset **version 8** (2026-12-07)
+- Roboflow workspace: `kareems-workspace-ej2fc`
+- Project: `parcel-detector` (slug `parcel-detector-nbydv`)
+- Dataset version: **`parcel-v1-335`** (version 2 in the project)
+- Full set: **335 images, 910 boxes**, all in one class
 - Export format: YOLOv8 (Ultralytics)
-- Full set: **5,814 images**, split train 5,268 / valid 341 / test 205
-- This is the version the shipped `best.pt` model was trained on
 
-## Classes
-
-| id | name |
-|----|------|
-| 0  | metal |
-| 1  | paper |
-| 2  | plastic |
-
-This order is fixed. A model trained with this `data.yaml` will have exactly
-these three classes in this order.
+The full dataset, every annotation and every future version live in Roboflow.
+Nothing in this folder is the source of truth: it is a copy of 15 frames.
 
 ## What is in this folder
 
 | path | contents |
 |------|----------|
-| `data.yaml` | training config (paths, class count, class names) |
-| `train/images`, `train/labels` | 15 sample images + labels |
-| `valid/images`, `valid/labels` | 15 sample images + labels |
-| `test/images`, `test/labels` | 15 sample images + labels |
+| `data.yaml` | training config (paths, class count, class name) |
+| `train/images`, `train/labels` | 10 sample images + labels |
+| `valid/images`, `valid/labels` | 3 sample images + labels |
+| `test/images`, `test/labels` | 2 sample images + labels |
 
-**These 45 images are samples only.** They show the exact layout and keep the
-folder usable in a quick smoke test. The full 5,814-image set is 1.3 GB, which is
-too large for a GitHub repo (GitHub blocks any single file over 100 MB and
-recommends keeping a repository under 1 GB), so it is hosted separately. Get the
-full zip from Roboflow (project `waste-sorting`, version 8, Download Dataset,
-YOLOv8 format) or ask the team for the shared Drive copy.
+**These 15 images are a small sample of the 335.** They are here so the repo is
+self-explanatory: you can see the layout, the label format and what a frame from
+the capture session looks like without opening Roboflow. They are not a usable
+training set. For the real thing, open the project above in Roboflow, pick
+version `parcel-v1-335`, and generate a YOLOv8 download.
 
-To use the full set: download and unzip it, then copy its `train`, `valid` and
-`test` folders over the ones here. The layout is identical and `data.yaml` keeps
-working without changes.
+The 15 frames are spread across the whole capture session (2026-12-14,
+21:40 to 21:55) rather than taken as a burst of near-identical neighbours, and
+they include frames with one, two and three parcels.
+
+## Classes
+
+| id | name |
+|----|------|
+| 0  | parcel |
+
+This order is fixed. A model trained with this `data.yaml` has exactly one
+class, `parcel`.
 
 ## Layout and label format
 
@@ -53,7 +56,14 @@ dataset/
 
 One `.txt` per image, same base name. Each line is one object:
 `class_id center_x center_y width height`, all coordinates normalized to 0-1.
-An image with no objects has an empty `.txt`.
+Every image here has at least one box. The file names are the ones Roboflow
+gives an export: the original photo name plus an `.rf.` hash suffix, so the
+capture time stays readable in the name.
+
+The images are the YOLOv8 export as Roboflow produced it, at the project's
+640x640 fit preprocessing (the photo is scaled to fit and the rest is filled
+with black). No augmentation was applied, and the boxes are not drawn into the
+pixels: the labels are separate `.txt` files.
 
 ## Training
 
@@ -67,14 +77,8 @@ above works from the repo root. If Ultralytics cannot find the images, add an
 absolute `path:` line at the top of `data.yaml`, for example
 `path: /home/you/autoeco-waste-sorting-arm/dataset`.
 
-## Data sources and licence
+## Licence
 
-The images are mixed from several sources:
-
-- TrashNet (MIT licence)
-- RealWaste (CC BY 4.0): attribution required if published, Single, Iranmanesh & Raad, 2023
-- SWiM3 (research and education use only, not for commercial use)
-- Photos taken by the team
-
-Because of the SWiM3 images, this dataset is for academic and research use only.
-Do not use it commercially without re-checking each source's licence.
+The photos were taken by the team for this project and the Roboflow project is
+private, so treat them as the team's own material. Ask before publishing them
+outside the project.

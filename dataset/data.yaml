@@ -1,10 +1,12 @@
-# Waste-sorting dataset (AutoEco robotic arm)
-# Source: Roboflow "waste annotation" / waste-sorting, dataset version v8, exported as YOLOv8
+# Parcel dataset (AutoEco parcel pick-and-place arm)
+# Source: Roboflow workspace kareems-workspace-ej2fc, project parcel-detector
+# (slug parcel-detector-nbydv), dataset version "parcel-v1-335" (version 2),
+# exported as YOLOv8. One class only.
 # Paths are relative to this file, so the folder can be moved anywhere.
 
 train: train/images
 val: valid/images
 test: test/images
 
-nc: 3
-names: ['metal', 'paper', 'plastic']
+nc: 1
+names: ['parcel']

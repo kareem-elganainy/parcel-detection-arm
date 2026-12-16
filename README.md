@@ -26,10 +26,10 @@ arduino/     Arduino Uno code for the arm (placeholder)
 software/    vision and arm control code (placeholder)
 hardware/    wiring and mechanical files (placeholder)
 docs/        project presentation (PPTX and PDF)
-dataset/     sample images and data.yaml from the earlier project
+dataset/     a 15-image sample of the parcel set (full set lives in Roboflow)
 ```
 
-The three code folders are empty placeholders: the old project's code was removed and the new code will land there. The `dataset/` sample is left over from the earlier waste-sorting project; the parcel frames live in Roboflow, frozen as version `parcel-v1`.
+The three code folders are empty placeholders: the old project's code was removed and the new code will land there. The `dataset/` folder holds a 15-image sample of the parcel set so the folder layout and label format are visible here; the full 335 frames and all annotations live in Roboflow, frozen as version `parcel-v1-335`.
 
 ## How to run
 
